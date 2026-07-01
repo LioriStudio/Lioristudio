@@ -6,7 +6,7 @@ Do not deploy it as a Static Site.
 
 ## Recommended Render Settings
 
-Use these values when creating the service manually:
+Use these values when creating a free temporary test service manually:
 
 ```text
 Service Type: Web Service
@@ -17,7 +17,17 @@ Build Command: npm install && npm run prisma:generate && npm run build
 Start Command: npm run render:start
 ```
 
-Environment variables:
+Environment variables for free temporary testing:
+
+```text
+NODE_VERSION=22
+DATABASE_URL=file:/tmp/liori-storage/liori.db
+APP_STORAGE_DIR=/tmp/liori-storage
+AUTH_SECRET=replace-with-a-long-random-secret
+COOKIE_SECURE=true
+```
+
+Environment variables for stable paid testing with Persistent Disk:
 
 ```text
 NODE_VERSION=22
@@ -27,7 +37,7 @@ AUTH_SECRET=replace-with-a-long-random-secret
 COOKIE_SECURE=true
 ```
 
-Persistent disk:
+Persistent disk for stable paid testing:
 
 ```text
 Name: liori-data
@@ -39,7 +49,7 @@ Size: 1 GB
 
 Render's normal service filesystem is temporary. Without a Persistent Disk, SQLite data and uploaded images can be lost after restart or redeploy.
 
-This project stores persistent MVP data under:
+For stable paid testing, this project stores persistent MVP data under:
 
 ```text
 /opt/render/project/src/storage
@@ -73,6 +83,8 @@ Steps:
 7. Fill `AUTH_SECRET` when Render asks for it.
 8. Create the service.
 
+The included `render.yaml` is configured for free temporary testing. It does not attach a Persistent Disk.
+
 ## Option B: Deploy Manually
 
 Steps:
@@ -96,7 +108,9 @@ npm run render:start
 ```
 
 9. Open `Advanced`.
-10. Add a Persistent Disk:
+10. For free temporary testing, skip Persistent Disk.
+
+For stable paid testing, add a Persistent Disk:
 
 ```text
 Name: liori-data
@@ -110,6 +124,15 @@ Size: 1 GB
 NODE_VERSION=22
 DATABASE_URL=file:/opt/render/project/src/storage/liori.db
 APP_STORAGE_DIR=/opt/render/project/src/storage
+AUTH_SECRET=replace-with-a-long-random-secret
+COOKIE_SECURE=true
+```
+
+For free temporary testing, use these instead:
+
+```text
+DATABASE_URL=file:/tmp/liori-storage/liori.db
+APP_STORAGE_DIR=/tmp/liori-storage
 AUTH_SECRET=replace-with-a-long-random-secret
 COOKIE_SECURE=true
 ```

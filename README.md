@@ -54,6 +54,8 @@ RENDER_DEPLOY.md
 
 This MVP uses SQLite and local file uploads.
 
-For Render testing, use a paid Web Service with a Persistent Disk so SQLite data and uploaded images can survive restarts and redeploys.
+For free Render testing, this project can use temporary `/tmp` storage. Data and uploaded images can disappear after restart or redeploy.
+
+For stable Render testing, use a paid Web Service with a Persistent Disk so SQLite data and uploaded images can survive restarts and redeploys.
 
 For production, migrate to PostgreSQL and object storage such as S3, Cloudflare R2, Supabase Storage, or a similar service.

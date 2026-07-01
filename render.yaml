@@ -2,23 +2,19 @@ services:
   - type: web
     name: liori-studio
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: npm install && npm run prisma:generate && npm run build
     startCommand: npm run render:start
     healthCheckPath: /
     autoDeploy: true
-    disk:
-      name: liori-data
-      mountPath: /opt/render/project/src/storage
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: 22
       - key: DATABASE_URL
-        value: file:/opt/render/project/src/storage/liori.db
+        value: file:/tmp/liori-storage/liori.db
       - key: APP_STORAGE_DIR
-        value: /opt/render/project/src/storage
+        value: /tmp/liori-storage
       - key: COOKIE_SECURE
         value: true
       - key: AUTH_SECRET
