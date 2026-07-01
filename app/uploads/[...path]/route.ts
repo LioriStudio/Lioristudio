@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { uploadStorageRoot } from "@/lib/storage";
 
 const CONTENT_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -29,7 +30,7 @@ export async function GET(_request: Request, { params }: UploadRouteProps) {
   const contentType = CONTENT_TYPES[extension];
   if (!contentType) return new NextResponse("Not found", { status: 404 });
 
-  const uploadRoot = path.join(process.cwd(), "public", "uploads");
+  const uploadRoot = uploadStorageRoot();
   const filePath = path.join(uploadRoot, folder, fileName);
   const relative = path.relative(uploadRoot, filePath);
 

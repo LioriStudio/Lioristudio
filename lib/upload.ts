@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { publicRouteFilePath, uploadStorageRoot } from "@/lib/storage";
 
 const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Map([
@@ -24,7 +25,7 @@ export async function saveUploadedImage(file: File | null, folder: "products" | 
 
   const { extension, bytes } = await validateImageFile(file);
   const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads", folder);
+  const uploadDir = path.join(uploadStorageRoot(), folder);
   await fs.mkdir(uploadDir, { recursive: true });
   await fs.writeFile(path.join(uploadDir, fileName), bytes);
 
@@ -55,7 +56,7 @@ export async function saveFixedImage(file: File | null, relativePath: string) {
     throw new Error("Invalid upload path.");
   }
 
-  const outputPath = path.join(process.cwd(), "public", normalized);
+  const outputPath = publicRouteFilePath(normalized);
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
   await fs.writeFile(outputPath, bytes);
   return true;
@@ -70,16 +71,16 @@ export async function saveFixedImageSet(file: File | null, relativeBasePath: str
     throw new Error("Invalid upload path.");
   }
 
-  const outputDir = path.join(process.cwd(), "public", path.dirname(normalized));
   const baseName = path.basename(normalized);
-  await fs.mkdir(outputDir, { recursive: true });
 
   for (const oldExtension of ["jpg", "jpeg", "jepg", "png", "webp"]) {
-    await fs.rm(path.join(outputDir, `${baseName}.${oldExtension}`), { force: true });
+    await fs.rm(publicRouteFilePath(`${path.dirname(normalized)}/${baseName}.${oldExtension}`), { force: true });
   }
 
   const relativePath = `${normalized}.${extension}`;
-  await fs.writeFile(path.join(process.cwd(), "public", relativePath), bytes);
+  const outputPath = publicRouteFilePath(relativePath);
+  await fs.mkdir(path.dirname(outputPath), { recursive: true });
+  await fs.writeFile(outputPath, bytes);
   return `/${relativePath}`;
 }
 

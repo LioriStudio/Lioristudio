@@ -1,5 +1,5 @@
 import { promises as fs } from "node:fs";
-import path from "node:path";
+import { publicRouteFilePath } from "@/lib/storage";
 
 export type QrImageKey = "alipay" | "wechat" | "whatsapp";
 
@@ -18,7 +18,7 @@ export function qrUploadBase(key: QrImageKey) {
 export async function resolveQrImage(key: QrImageKey) {
   for (const extension of QR_EXTENSIONS) {
     const relativePath = `${QR_BASE_PATHS[key]}.${extension}`;
-    const fullPath = path.join(process.cwd(), "public", relativePath);
+    const fullPath = publicRouteFilePath(relativePath);
 
     try {
       const stat = await fs.stat(fullPath);

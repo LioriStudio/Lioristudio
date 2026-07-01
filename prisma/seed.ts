@@ -8,6 +8,10 @@ const adapter = new PrismaBetterSqlite3({
 });
 const prisma = new PrismaClient({ adapter });
 
+if (!process.env.AUTH_SECRET && process.env.NODE_ENV === "production") {
+  throw new Error("AUTH_SECRET is required in production.");
+}
+
 const secret = process.env.AUTH_SECRET || "liori-local-dev-secret-change-before-production";
 
 async function main() {
@@ -16,12 +20,7 @@ async function main() {
   await prisma.user.upsert({
     where: { email: "admin@lioristudio.com" },
     update: {
-      passwordHash: adminPasswordHash,
-      role: Role.ADMIN,
-      nickname: "Liori Admin",
-      phone: "+63 000 000 0000",
-      country: Country.PHILIPPINES,
-      addressLine1: "Liori Studio Office"
+      role: Role.ADMIN
     },
     create: {
       email: "admin@lioristudio.com",
@@ -56,11 +55,13 @@ async function main() {
   ];
 
   for (const setting of currencySettings) {
-    await prisma.currencySetting.upsert({
-      where: { currency: setting.currency },
-      update: setting,
-      create: setting
+    const existing = await prisma.currencySetting.findUnique({
+      where: { currency: setting.currency }
     });
+
+    if (!existing) {
+      await prisma.currencySetting.create({ data: setting });
+    }
   }
 }
 

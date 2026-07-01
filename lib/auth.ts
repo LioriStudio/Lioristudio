@@ -13,7 +13,11 @@ function sessionHash(token: string) {
 }
 
 function authSecret() {
-  return process.env.AUTH_SECRET || "liori-local-dev-secret-change-before-production";
+  if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET is required in production.");
+  }
+  return "liori-local-dev-secret-change-before-production";
 }
 
 function isLocalPreviewHost(host: string) {
@@ -36,7 +40,7 @@ async function shouldUseSecureCookie() {
   if (process.env.COOKIE_SECURE === "true") return true;
   if (process.env.COOKIE_SECURE === "false") return false;
 
-  const configuredUrl = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL;
+  const configuredUrl = process.env.APP_URL;
   if (configuredUrl) {
     try {
       return new URL(configuredUrl).protocol === "https:";

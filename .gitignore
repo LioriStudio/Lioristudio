@@ -5,6 +5,8 @@ node_modules
 .next
 out
 dist
+storage
+storage/*
 *.log
 .next-dev*.log
 prisma/dev.db

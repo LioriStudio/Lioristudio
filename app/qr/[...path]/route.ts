@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { qrStorageRoot } from "@/lib/storage";
 
 const CONTENT_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -27,7 +28,7 @@ export async function GET(_request: Request, { params }: QrRouteProps) {
   const contentType = CONTENT_TYPES[extension];
   if (!contentType) return new NextResponse("Not found", { status: 404 });
 
-  const qrRoot = path.join(process.cwd(), "public", "qr");
+  const qrRoot = qrStorageRoot();
   const filePath = path.join(qrRoot, folder, fileName);
   const relative = path.relative(qrRoot, filePath);
 

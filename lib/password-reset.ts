@@ -9,7 +9,7 @@ export function hashResetToken(token: string) {
 }
 
 export async function appBaseUrl() {
-  const configured = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL;
+  const configured = process.env.APP_URL;
   if (configured) return configured.replace(/\/$/, "");
 
   const headerStore = await headers();
