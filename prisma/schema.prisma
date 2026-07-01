@@ -1,0 +1,280 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_SUBMITTED
+  PAYMENT_APPROVED
+  SHIPPED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum Country {
+  PHILIPPINES
+  MALAYSIA
+  OTHER
+}
+
+enum SupportTicketStatus {
+  OPEN
+  CLOSED
+}
+
+enum SupportMessageAuthor {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  archivedEmail String?
+  archivedAt   DateTime?
+  passwordHash String
+  role         Role      @default(CUSTOMER)
+  nickname     String    @default("")
+  phone        String    @default("")
+  country      Country   @default(PHILIPPINES)
+  addressLine1 String    @default("")
+  addresses    Address[]
+  cartItems    CartItem[]
+  sessions     Session[]
+  orders       Order[]
+  privacyConsents PrivacyConsent[]
+  passwordResetTokens PasswordResetToken[]
+  privacyAcceptedAt DateTime?
+  privacyPolicyVersion String @default("")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([archivedAt])
+}
+
+model PrivacyConsent {
+  id                  String   @id @default(cuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  privacyPolicyVersion String
+  cookiePolicyVersion  String
+  source              String   @default("REGISTER")
+  acceptedAt          DateTime @default(now())
+  createdAt           DateTime @default(now())
+
+  @@index([userId])
+  @@index([acceptedAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([usedAt])
+}
+
+model SupportTicket {
+  id           String              @id @default(cuid())
+  ticketNumber String              @unique
+  publicToken  String              @unique
+  email        String
+  nickname     String
+  status       SupportTicketStatus @default(OPEN)
+  expiresAt    DateTime
+  closedAt     DateTime?
+  messages     SupportTicketMessage[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([createdAt])
+}
+
+model SupportTicketMessage {
+  id        String               @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author    SupportMessageAuthor
+  body      String
+  createdAt DateTime             @default(now())
+
+  @@index([ticketId])
+  @@index([createdAt])
+}
+
+model Product {
+  id               String        @id @default(cuid())
+  name             String
+  slug             String        @unique
+  price            Int
+  pricePhp         Int           @default(0)
+  priceMyr         Int           @default(0)
+  priceUsd         Int           @default(0)
+  shortDescription String
+  description      String
+  sizes            String
+  sizeStocks       String        @default("{}")
+  mainImage        String?
+  galleryImages    String        @default("[]")
+  status           ProductStatus @default(DRAFT)
+  sortOrder        Int           @default(0)
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  orders           Order[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status])
+  @@index([sortOrder])
+  @@index([createdAt])
+}
+
+model CurrencySetting {
+  id                 String   @id @default(cuid())
+  currency           String   @unique
+  country            Country
+  cnyToLocalRate     Int
+  shippingFeeCny     Int      @default(0)
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+}
+
+model Address {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label        String   @default("")
+  state        String   @default("")
+  city         String   @default("")
+  addressLine1 String
+  addressLine2 String?
+  postalCode   String   @default("")
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model CartItem {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  selectedSize   String
+  customSizeNote String?
+  quantity       Int      @default(1)
+  expiresAt      DateTime?
+  reserved       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@index([productId])
+  @@index([expiresAt])
+}
+
+model Order {
+  id                   String      @id @default(cuid())
+  orderNumber          String      @unique
+  userId               String
+  user                 User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId            String?
+  product              Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  items                OrderItem[]
+  productNameSnapshot  String
+  productPriceSnapshot Int
+  productCurrencySnapshot String   @default("PHP")
+  cnyToLocalRateSnapshot  Int      @default(0)
+  productCnySnapshot      Int      @default(0)
+  shippingFeeCnySnapshot  Int      @default(0)
+  totalCnySnapshot        Int      @default(0)
+  selectedSize         String
+  customSizeNote       String?
+  fullName             String
+  phone                String
+  email                String
+  country              String
+  state                String
+  city                 String
+  addressLine1         String
+  addressLine2         String?
+  postalCode           String
+  orderNote            String?
+  status               OrderStatus @default(PENDING_PAYMENT)
+  paymentExpiresAt     DateTime?
+  deliveryExpiresAt    DateTime?
+  completedAt          DateTime?
+  stockReleased        Boolean     @default(false)
+  paymentScreenshot    String?
+  rejectReason         String?
+  trackingNumber       String?
+  trackingDetails      String?
+  trackingUpdatedAt    DateTime?
+  trackingLastError    String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([productId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                      String   @id @default(cuid())
+  orderId                 String
+  order                   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId               String?
+  product                 Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productNameSnapshot     String
+  productImageSnapshot    String?
+  productPriceSnapshot    Int
+  productCurrencySnapshot String
+  selectedSize            String
+  customSizeNote          String?
+  quantity                Int      @default(1)
+  lineTotalSnapshot       Int
+  createdAt               DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+}
